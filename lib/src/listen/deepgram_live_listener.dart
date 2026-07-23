@@ -37,14 +37,18 @@ class DeepgramLiveListener {
   Timer? _keepAliveTimer;
 
   /// Start the transcription process.
-  Future<void> start() async {
+  Future<void> start({Duration? timeout}) async {
     _wsChannel = WebSocketChannel.connect(
       buildUrl(_baseLiveUrl, queryParams),
       protocols: _client.authProtocols,
     );
 
     try {
-      await _wsChannel.ready;
+      if (timeout != null) {
+        await _wsChannel.ready.timeout(timeout);
+      } else {
+        await _wsChannel.ready;
+      }
     } catch (_) {
       // Throw during initialization ws, assign exception to true
       _hasInitializationException = true;
